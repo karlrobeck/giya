@@ -11,7 +11,11 @@ mod shared;
 fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
 
-    let connection = Connection::open_in_memory()?;
+    // Open persistent SQLite database
+    let connection = Connection::open(&cli.db_path)?;
+
+    // Enable foreign key constraints
+    connection.execute_batch("PRAGMA foreign_keys = ON;")?;
 
     let context = shared::context::Context {
         connection: Rc::new(connection),
